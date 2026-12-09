@@ -1,47 +1,45 @@
-# Deploy JMS DGI portfolio to GitHub Pages
+# Deploy James Ronald Daguio's portfolio
 
-This package is ready to upload as **files**, not as a ZIP archive.
+This repository is configured for GitHub Pages.
 
-## Step 1 — Create a repository
+## GitHub Pages
 
-On the GitHub account `jms-rnld-dgi`, visit https://github.com/new and create a **public** repository named `portfolio`. Do not initialize it with a README, .gitignore, or license.
+- Repository: https://github.com/jms-rnld-dgi/jms-minimal-design
+- Live site: https://jms-rnld-dgi.github.io/jms-minimal-design/
+- Default branch: `main`
+- Deployment source: GitHub Actions
 
-## Step 2 — Upload files
+A push to `main` or a manual run from **Actions → Deploy portfolio → Run workflow** publishes the static site. The Cloudflare Worker source is deployed separately.
 
-Open the empty repository > **uploading an existing file**. Drag all the files and folders from **inside** this package into the upload area, including the hidden `.github` directory and `.nojekyll` file. Commit to `main`.
+## Cloudflare contact Worker
 
-GitHub's browser upload may not reliably preserve hidden folders on all systems. If `.github/workflows/deploy.yml` does not appear in the repository after upload, use Git in VS Code instead:
+The Worker lives in `cloudflare-worker/`.
 
-```powershell
-cd path\to\jms-dgi-portfolio-deploy
-git init
-git add .
-git commit -m "Deploy personal portfolio"
-git branch -M main
-git remote add origin https://github.com/jms-rnld-dgi/portfolio.git
-git push -u origin main
-```
+1. Install Wrangler and authenticate with the Cloudflare account that owns the Worker.
+2. From the repository root, run:
 
-## Step 3 — Enable GitHub Pages
+   ```bash
+   cd cloudflare-worker
+   npx wrangler deploy
+   ```
 
-Repository > **Settings** > **Pages** > **Build and deployment** > **Source: GitHub Actions**. The included `.github/workflows/deploy.yml` automatically deploys on every push to `main`. Check **Actions** for the deployment result.
+3. Configure the Turnstile secret as a Worker secret; never commit it:
 
-Expected website URL (once deployed):
-https://jms-rnld-dgi.github.io/portfolio/
+   ```bash
+   npx wrangler secret put TURNSTILE_SECRET_KEY
+   ```
 
-If you later change your GitHub username, update the expected URL and Cloudflare hostname. The repository name `portfolio` does not become a Turnstile hostname.
+4. Confirm the `CONTACT_LIMITER` rate-limit binding is configured and matches `wrangler.toml`.
+5. Confirm the Turnstile site key and Worker URL in `index.html` match the active Cloudflare configuration.
+6. Test a real submission from the live site and verify email receipt.
 
-## Step 4 — Finish Cloudflare Turnstile later
+## Security and privacy notes
 
-The contact form is **temporarily hidden** on the public site because the Turnstile sitekey and Worker URL are placeholders. Visitors can still email you via the contact section.
+- The Worker accepts requests only from the published GitHub Pages origin.
+- Turnstile is verified server-side.
+- Rate limiting is applied before forwarding a message.
+- The contact service forwards submitted details through FormSubmit. Do not submit passwords, financial information, or other sensitive data.
 
-After configuring Turnstile and deploying the Worker:
-1. Replace both `YOUR_TURNSTILE_SITE_KEY` placeholders in `index.html`.
-2. Replace the placeholder Worker URL in `window.JR_CONTACT_CONFIG`.
-3. Uncomment the Turnstile script tag near the end of `index.html`.
-4. Remove the `hidden` attribute from `<form id="contactForm">`.
-5. Remove the `<p id="contactSetupNotice">` block.
-6. Commit and push the changes; GitHub Actions redeploys automatically.
-7. Test a real form submission and check your email (including any FormSubmit activation message).
+## Local preview
 
-The Cloudflare Worker files are in `cloudflare-worker/`. GitHub Pages does not execute Workers; the workflow deliberately excludes that directory from the public website.
+Open `index.html` directly or use VS Code Live Server. The contact endpoint depends on the deployed Worker and Turnstile configuration.
