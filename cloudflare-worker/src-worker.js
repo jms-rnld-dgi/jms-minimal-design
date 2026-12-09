@@ -21,12 +21,22 @@ function json(data, status, origin) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
+    const url = new URL(request.url);
+    if (url.pathname !== "/api/contact") return json({ success: false, message: "Not found." }, 404, origin);
     if (origin !== ALLOWED_ORIGIN) return json({ success: false, message: "Origin not allowed." }, 403, origin);
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
     if (request.method !== "POST") return json({ success: false, message: "Method not allowed." }, 405, origin);
+    if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
+      return json({ success: false, message: "JSON content is required." }, 415, origin);
+    }
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > 12_000) return json({ success: false, message: "Request is too large." }, 413, origin);
+    if (!env.CONTACT_LIMITER || !env.TURNSTILE_SECRET_KEY) {
+      return json({ success: false, message: "Contact service is not configured." }, 503, origin);
+    }
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const limit = await env.CONTACT_LIMITER.limit({ key: ip });
@@ -34,7 +44,12 @@ export default {
 
     let data;
     try {
-      data = await request.json();
+      const raw = await request.text();
+      if (new TextEncoder().encode(raw).byteLength > 12_000) {
+        return json({ success: false, message: "Request is too large." }, 413, origin);
+      }
+      data = JSON.parse(raw);
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid body");
     } catch {
       return json({ success: false, message: "Invalid request." }, 400, origin);
     }
