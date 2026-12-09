@@ -640,7 +640,9 @@
     clearTourHighlight();
     if (target) {
       target.classList.add('tour-focus');
-      const topOffset = target.getBoundingClientRect().top + window.scrollY - 76;
+      const header = document.querySelector('.topbar');
+      const headerOffset = header ? header.getBoundingClientRect().height + 20 : 88;
+      const topOffset = target.getBoundingClientRect().top + window.scrollY - headerOffset;
       window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
       setActiveNav(step.id === 'home' ? '' : step.id);
     }
