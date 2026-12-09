@@ -1637,78 +1637,86 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 520px) { .command-dock { flex-wrap: wrap; } }
 
 
-/* Mobile command dock: compact, full-width and safe-area aware */
+/* Mobile command dock: single-row pill layout */
 @media (max-width: 767px) {
   body {
-    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   .command-dock {
-    left: 12px;
-    right: 12px;
+    position: fixed;
+    left: 50%;
+    right: auto;
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    width: auto;
-    max-width: 440px;
-    margin-inline: auto;
-    transform: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: stretch;
+    width: max-content;
+    max-width: calc(100vw - 20px);
+    margin: 0;
+    transform: translateX(-50%);
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: center;
     gap: 2px;
-    padding: 5px;
-    border-radius: 16px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    box-sizing: border-box;
   }
 
   .command-dock .dock-sep {
-    display: none;
+    display: none !important;
   }
 
   .command-dock .dock-btn {
-    min-width: 0;
-    min-height: 44px;
-    padding: 6px 3px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    display: inline-flex;
+    flex: 0 1 auto;
+    flex-direction: row;
     align-items: center;
-    gap: 3px;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 7px;
     font-size: 10px;
-    line-height: 1.2;
-    white-space: normal;
-    text-align: center;
+    line-height: 1;
+    white-space: nowrap;
   }
 
   .command-dock .dock-btn svg {
-    width: 15px;
-    height: 15px;
+    display: block;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
   }
 
   .command-dock .dock-btn kbd {
-    display: none;
+    display: none !important;
   }
 
   .command-dock #openKeysBtn {
-    min-width: 0;
-  }
-
-  .command-dock #openKeysBtn kbd {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    padding: 2px 7px;
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    padding: 6px;
   }
 }
 
 @media (max-width: 360px) {
   .command-dock {
-    left: 8px;
-    right: 8px;
+    max-width: calc(100vw - 16px);
     gap: 0;
     padding: 4px;
   }
 
   .command-dock .dock-btn {
+    gap: 4px;
+    padding-inline: 5px;
     font-size: 9px;
+  }
+
+  .command-dock #openKeysBtn {
+    flex-basis: 28px;
+    width: 28px;
+    min-width: 28px;
   }
 }
