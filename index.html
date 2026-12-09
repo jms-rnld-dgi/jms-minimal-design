@@ -11,7 +11,8 @@
   <script>
     (function () {
       try {
-        var mode = localStorage.getItem('jr_theme') || 'system';
+        var storedMode = localStorage.getItem('jr_theme');
+        var mode = ['light', 'dark', 'system'].includes(storedMode) ? storedMode : 'system';
         var resolved = mode === 'system'
           ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : mode;
@@ -93,7 +94,7 @@
   </header>
 
   <!-- Mobile Navigation Overlay -->
-  <div class="mobile-overlay" id="mobileOverlay" aria-hidden="true">
+  <div class="mobile-overlay" id="mobileOverlay" aria-hidden="true" inert>
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <a href="#about" data-mobile-link>01 — about</a>
       <a href="#labs" data-mobile-link>02 — labs</a>
@@ -268,9 +269,9 @@
       </div>
 
       <!-- Micro Component: Halftone Practice Activity Matrix -->
-      <div class="activity-card" aria-label="16-week hands-on lab cadence">
+      <div class="activity-card" aria-label="Illustrative 16-week lab cadence graphic; not connected to tracked activity">
         <div class="activity-head">
-          <span class="micro-label">LAB CADENCE · 16 WEEKS</span>
+          <span class="micro-label">ILLUSTRATIVE LAB CADENCE · 16 WEEKS</span>
           <span class="micro-label" id="activitySummary">CONSISTENT WEEKLY SESSIONS</span>
         </div>
         <div class="activity-calendar">
@@ -528,18 +529,19 @@
         <div class="form-row">
           <label class="field">
             <span class="micro-label">YOUR NAME</span>
-            <input type="text" name="name" placeholder="Alex Rivera" required />
+            <input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Alex Rivera" required />
           </label>
           <label class="field">
             <span class="micro-label">EMAIL</span>
-            <input type="email" name="email" placeholder="alex@domain.com" required />
+            <input type="email" name="email" autocomplete="email" maxlength="254" placeholder="alex@domain.com" required />
           </label>
         </div>
         <label class="field">
           <span class="micro-label">MESSAGE</span>
-          <textarea name="message" rows="3" placeholder="Role inquiry, lab note, or quick hello..." required></textarea>
+          <textarea name="message" maxlength="5000" rows="3" placeholder="Role inquiry, lab note, or quick hello..." required></textarea>
         </label>
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAGA1lWunpPEnkXPM" data-theme="auto"></div>
+        <p class="privacy-note">Your message is processed by this site’s contact service and forwarded through FormSubmit for email delivery. Please do not include sensitive information.</p>
         <div class="form-foot">
           <span class="form-status" id="formStatus" role="status" aria-live="polite"></span>
           <button type="submit" class="btn-primary">
@@ -619,7 +621,7 @@
         <button type="button" class="chip-btn" data-q="What is your academic background?">Education &amp; work?</button>
       </div>
 
-      <div class="ask-log" id="askLog">
+      <div class="ask-log" id="askLog" role="log" aria-live="polite" aria-relevant="additions">
         <div class="ask-msg bot">
           Hi—I'm JR., a BS Computer Science student at CvSU Bacoor still building my fundamentals in Linux, networking, and SOC analysis, with bug bounty hunting as my side quest. What would you like to know?
         </div>
@@ -650,6 +652,7 @@
       </div>
 
       <div class="cli-prompt" id="cliPrompt" aria-label="Command prompt target"></div>
+      <p class="cli-result" id="cliResult" role="status" aria-live="polite">Type the command to begin.</p>
       <input type="text" class="cli-input" id="cliInput" placeholder="Start typing the command above..." autocomplete="off" spellcheck="false" />
 
       <div class="modal-foot">
@@ -687,6 +690,6 @@
       apiUrl: "https://jr-portfolio-contact.jamesrdaguio.workers.dev/api/contact"
     };
   </script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>
