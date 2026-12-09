@@ -1817,11 +1817,12 @@ body.tour-active .tour-blur {
 }
 
 body.tour-active .shell > :not(.tour-focus) {
-  filter: blur(3px);
-  opacity: 0.38;
+  /* Never blur a section wrapper: it would blur every text node inside it. */
+  filter: none;
+  opacity: 0.48;
   pointer-events: none;
   user-select: none;
-  transition: filter 260ms ease, opacity 260ms ease;
+  transition: opacity 260ms ease;
 }
 
 body.tour-active .shell > .tour-focus {
@@ -1829,7 +1830,7 @@ body.tour-active .shell > .tour-focus {
   opacity: 1;
   position: relative;
   z-index: 2;
-  transition: filter 260ms ease, opacity 260ms ease;
+  transition: opacity 260ms ease;
 }
 
 body.tour-active .topbar {
