@@ -46,9 +46,9 @@ The website follows a minimalist, monochrome design approach, focusing on typogr
 | Responsive Layout | Adapts to desktop, tablet, and mobile screens |
 | Theme Controls | Interactive visual theme options |
 | Live Clock | Displays the current Philippine time |
-| Activity Matrix | Visual representation of activity |
+| Activity Matrix | Illustrative practice-cadence graphic; not connected to live activity tracking |
 | Stack Inspector | Showcases my development tools and technologies |
-| Ask JR | Interactive portfolio chatbot |
+| Ask JR | Rule-based interactive portfolio Q&A (not an AI service) |
 | CLI Typing Test | Terminal-inspired typing interaction |
 | Guided Tour | Helps visitors explore the portfolio |
 | Keyboard Shortcuts | Quick navigation and interactions |
