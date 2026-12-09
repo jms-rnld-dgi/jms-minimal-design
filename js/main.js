@@ -629,8 +629,8 @@
   });
 
   function clearTourHighlight() {
-    document.querySelectorAll('.tour-focus, .tour-container-focus').forEach((el) => {
-      el.classList.remove('tour-focus', 'tour-container-focus');
+    document.querySelectorAll('.tour-focus, .tour-container-focus, .tour-blur').forEach((el) => {
+      el.classList.remove('tour-focus', 'tour-container-focus', 'tour-blur');
     });
   }
 
@@ -682,6 +682,20 @@
       containers.forEach((container) => {
         container.classList.add('tour-container-focus');
       });
+
+      // Blur only unrelated content inside the active section. Keep the
+      // highlighted containers and their parent layout wrappers crisp.
+      const blurUnfocusedContent = (parent) => {
+        Array.from(parent.children).forEach((child) => {
+          if (child.classList.contains('tour-container-focus')) return;
+          if (child.querySelector('.tour-container-focus')) {
+            blurUnfocusedContent(child);
+          } else {
+            child.classList.add('tour-blur');
+          }
+        });
+      };
+      blurUnfocusedContent(target);
 
       const header = document.querySelector('.topbar');
       const headerOffset = header ? header.getBoundingClientRect().height + 20 : 88;
