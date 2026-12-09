@@ -1,6 +1,36 @@
 const ALLOWED_ORIGIN = "https://jms-rnld-dgi.github.io";
 const ALLOWED_HOSTNAME = "jms-rnld-dgi.github.io";
 const FORM_SUBMIT_ENDPOINT = "https://formsubmit.co/ajax/jamesrdaguio@gmail.com";
+const MAX_BODY_BYTES = 12_000;
+
+async function readLimitedBody(request) {
+  if (!request.body) return { tooLarge: false, text: "" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { tooLarge: true, text: "" };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { tooLarge: false, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+}
+
 
 function corsHeaders(origin) {
   return {
@@ -32,23 +62,36 @@ export default {
     if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
       return json({ success: false, message: "JSON content is required." }, 415, origin);
     }
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > 12_000) return json({ success: false, message: "Request is too large." }, 413, origin);
+    const contentLength = request.headers.get("Content-Length");
+    if (contentLength !== null) {
+      const declaredLength = Number(contentLength);
+      if (!Number.isFinite(declaredLength) || declaredLength < 0) {
+        return json({ success: false, message: "Invalid content length." }, 400, origin);
+      }
+      if (declaredLength > MAX_BODY_BYTES) {
+        return json({ success: false, message: "Request is too large." }, 413, origin);
+      }
+    }
     if (!env.CONTACT_LIMITER || !env.TURNSTILE_SECRET_KEY) {
       return json({ success: false, message: "Contact service is not configured." }, 503, origin);
     }
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    const limit = await env.CONTACT_LIMITER.limit({ key: ip });
+    let limit;
+    try {
+      limit = await env.CONTACT_LIMITER.limit({ key: ip });
+    } catch {
+      return json({ success: false, message: "Contact service is temporarily unavailable." }, 503, origin);
+    }
     if (!limit.success) return json({ success: false, message: "Too many attempts. Please try again later." }, 429, origin);
 
     let data;
     try {
-      const raw = await request.text();
-      if (new TextEncoder().encode(raw).byteLength > 12_000) {
+      const body = await readLimitedBody(request);
+      if (body.tooLarge) {
         return json({ success: false, message: "Request is too large." }, 413, origin);
       }
-      data = JSON.parse(raw);
+      data = JSON.parse(body.text);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid body");
     } catch {
       return json({ success: false, message: "Invalid request." }, 400, origin);
@@ -95,7 +138,7 @@ export default {
 
     let deliveryResult = {};
     try { deliveryResult = await delivery.json(); } catch {}
-    if (!delivery.ok || deliveryResult.success === false) {
+    if (!delivery.ok || (deliveryResult.success !== true && deliveryResult.success !== "true")) {
       return json({ success: false, message: "Your message could not be delivered. Please email jamesrdaguio@gmail.com directly." }, 502, origin);
     }
 
