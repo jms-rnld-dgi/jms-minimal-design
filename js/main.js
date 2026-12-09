@@ -629,7 +629,9 @@
   });
 
   function clearTourHighlight() {
-    document.querySelectorAll('.tour-focus').forEach((el) => el.classList.remove('tour-focus'));
+    document.querySelectorAll('.tour-focus, .tour-container-focus').forEach((el) => {
+      el.classList.remove('tour-focus', 'tour-container-focus');
+    });
   }
 
   function goToTourStep(idx) {
@@ -640,6 +642,20 @@
     clearTourHighlight();
     if (target) {
       target.classList.add('tour-focus');
+
+      // Highlight every meaningful content container inside the current tour section.
+      const containerSelectors = [
+        '.portrait-card', '.status-pill', '.hero-actions', '.social-row',
+        '.stat-cell', '.telemetry-item', '.activity-card', '.card-grid > .card',
+        '.project-card', '.project-gallery', '.list-table', '.list-row',
+        '.stack-group', '.stack-row', '.cred-box', '.email-bar',
+        '.contact-form', '.form-row'
+      ].join(', ');
+
+      target.querySelectorAll(containerSelectors).forEach((container) => {
+        container.classList.add('tour-container-focus');
+      });
+
       const header = document.querySelector('.topbar');
       const headerOffset = header ? header.getBoundingClientRect().height + 20 : 88;
       const topOffset = target.getBoundingClientRect().top + window.scrollY - headerOffset;
