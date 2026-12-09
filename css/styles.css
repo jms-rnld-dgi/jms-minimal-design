@@ -1637,7 +1637,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 520px) { .command-dock { flex-wrap: wrap; } }
 
 
-/* Mobile command dock: single-row pill layout */
+/* Mobile command dock: wide responsive pill with centered controls */
 @media (max-width: 767px) {
   body {
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
@@ -1648,19 +1648,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     left: 50%;
     right: auto;
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    width: max-content;
-    max-width: calc(100vw - 20px);
+    width: min(768px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    min-height: 52px;
     margin: 0;
+    padding: 7px 12px;
+    box-sizing: border-box;
     transform: translateX(-50%);
     display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-flow: row nowrap !important;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 5px 6px;
+    gap: clamp(2px, 1vw, 8px);
     border-radius: 999px;
-    box-sizing: border-box;
   }
 
   .command-dock .dock-sep {
@@ -1670,15 +1670,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .command-dock .dock-btn {
     display: inline-flex;
     flex: 0 1 auto;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px clamp(5px, 1.5vw, 12px);
     flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    min-width: 0;
-    min-height: 36px;
-    padding: 6px 7px;
-    font-size: 10px;
-    line-height: 1;
+    font-size: clamp(9px, 2.5vw, 11px);
+    line-height: 1.1;
     white-space: nowrap;
   }
 
@@ -1703,15 +1703,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 @media (max-width: 360px) {
   .command-dock {
-    max-width: calc(100vw - 16px);
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    padding-inline: 6px;
     gap: 0;
-    padding: 4px;
   }
 
   .command-dock .dock-btn {
-    gap: 4px;
-    padding-inline: 5px;
+    gap: 3px;
+    padding-inline: 4px;
     font-size: 9px;
+  }
+
+  .command-dock .dock-btn svg {
+    flex-basis: 12px;
+    width: 12px;
+    height: 12px;
   }
 
   .command-dock #openKeysBtn {
