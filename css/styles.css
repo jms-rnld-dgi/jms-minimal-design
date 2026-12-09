@@ -1727,3 +1727,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     min-width: 28px;
   }
 }
+
+
+/* Active section highlight for desktop and mobile navigation */
+.nav-desktop a.active {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+.mobile-nav a {
+  transition: color 180ms ease, background-color 180ms ease, padding 180ms ease, border-color 180ms ease;
+}
+
+.mobile-nav a.active {
+  color: rgb(var(--ink));
+  font-weight: 600;
+  padding-left: 12px;
+  border-bottom-color: rgb(var(--ink));
+  background: linear-gradient(90deg, rgb(var(--gray-100)) 0%, transparent 78%);
+}
+
+.mobile-nav a.active::before {
+  content: "→ ";
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
