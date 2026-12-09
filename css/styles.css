@@ -1799,10 +1799,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Guided tour: dim unrelated content without making its text unreadable */
 body.tour-active .tour-blur {
   filter: none;
-  opacity: 0.32;
+  opacity: 1;
   pointer-events: none;
   user-select: none;
-  transition: opacity 260ms ease;
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
