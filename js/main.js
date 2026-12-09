@@ -643,16 +643,43 @@
     if (target) {
       target.classList.add('tour-focus');
 
-      // Highlight every meaningful content container inside the current tour section.
-      const containerSelectors = [
-        '.portrait-card', '.status-pill', '.hero-actions', '.social-row',
-        '.stat-cell', '.telemetry-item', '.activity-card', '.card-grid > .card',
-        '.project-card', '.project-gallery', '.list-table', '.list-row',
-        '.stack-group', '.stack-row', '.cred-box', '.email-bar',
-        '.contact-form', '.form-row'
-      ].join(', ');
+      // Highlight the complete visual containers for the active tour section.
+      const sectionContainers = {
+        home: [
+          '.portrait-wrap', '.portrait-card', '.status-pill', '.hero-bio',
+          '.hero-actions', '.social-row', '.stat-grid', '.stat-cell',
+          '.telemetry-bar', '.telemetry-item'
+        ],
+        about: [
+          '.section-head', '.serif-body', '.about-grid', '.about-card'
+        ],
+        labs: [
+          '.section-head', '.activity-card', '.card-grid', '.card-grid > .card',
+          '.card-top', '.card-links', '.tag-row'
+        ],
+        projects: [
+          '.section-head', '#projectGrid', '#projectGrid > .card',
+          '.project-gallery', '.card-top', '.card-links', '.tag-row'
+        ],
+        background: [
+          '.section-head', '.list-table', '.list-row', '.stack-group',
+          '.stack-row', '.tag-row'
+        ],
+        credentials: [
+          '.section-head', '.cred-grid', '.cred-box'
+        ],
+        contact: [
+          '.section-head', '.email-bar', '.contact-form', '.form-row',
+          '.form-foot'
+        ]
+      };
 
-      target.querySelectorAll(containerSelectors).forEach((container) => {
+      const selectors = sectionContainers[step.id] || ['.section-head'];
+      const containers = new Set();
+      selectors.forEach((selector) => {
+        target.querySelectorAll(selector).forEach((container) => containers.add(container));
+      });
+      containers.forEach((container) => {
         container.classList.add('tour-container-focus');
       });
 
