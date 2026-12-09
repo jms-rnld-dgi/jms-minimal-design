@@ -22,6 +22,7 @@ jobs:
         run: |
           node --check js/main.js
           node --check cloudflare-worker/src-worker.js
+          node --experimental-default-type=module --test cloudflare-worker/src-worker.test.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
