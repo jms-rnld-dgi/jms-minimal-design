@@ -684,7 +684,7 @@ svg {
   outline-offset: 5px;
   box-shadow: 0 0 0 5px rgba(var(--ink), 0.06),
               0 18px 42px -24px rgba(0, 0, 0, 0.35);
-  background: rgba(var(--gray-50), 0.72);
+  background: rgb(var(--bg));
   transition: outline-color 260ms ease, box-shadow 260ms ease, background-color 260ms ease;
 }
 
@@ -1800,8 +1800,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 body.tour-active .tour-blur {
   filter: none;
   opacity: 1;
-  pointer-events: none;
-  user-select: none;
+  pointer-events: auto;
+  user-select: auto;
   transition: none;
 }
 
@@ -1817,12 +1817,12 @@ body.tour-active .tour-blur {
 }
 
 body.tour-active .shell > :not(.tour-focus) {
-  /* Never blur a section wrapper: it would blur every text node inside it. */
+  /* Keep ancestor wrappers fully opaque; opacity here also fades the active section nested inside. */
   filter: none;
-  opacity: 0.48;
+  opacity: 1;
   pointer-events: none;
   user-select: none;
-  transition: opacity 260ms ease;
+  transition: none;
 }
 
 body.tour-active .shell > .tour-focus {
