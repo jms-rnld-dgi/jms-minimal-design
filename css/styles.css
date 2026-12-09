@@ -243,6 +243,7 @@ svg {
 .nav-desktop a:hover,
 .nav-desktop a.active {
   color: rgb(var(--ink));
+  font-weight: 600;
 }
 
 .nav-desktop a.active::before {
@@ -391,6 +392,7 @@ svg {
   text-decoration: none;
   padding-bottom: 12px;
   border-bottom: 1px solid rgb(var(--gray-200));
+  transition: color 180ms ease, background-color 180ms ease, padding 180ms ease, border-color 180ms ease;
 }
 
 .mobile-overlay-foot {
@@ -1745,16 +1747,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 
-/* Active section highlight for desktop and mobile navigation */
-.nav-desktop a.active {
-  color: rgb(var(--ink));
-  font-weight: 600;
-}
-
-.mobile-nav a {
-  transition: color 180ms ease, background-color 180ms ease, padding 180ms ease, border-color 180ms ease;
-}
-
+/* Active section highlight for mobile navigation */
 .mobile-nav a.active {
   color: rgb(var(--ink));
   font-weight: 600;
