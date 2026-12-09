@@ -702,6 +702,7 @@
   }
 
   function startTour() {
+    document.body.classList.add('tour-active');
     setMenuOpen(false);
     closeAllModals();
     commandDock.hidden = true;
@@ -710,6 +711,7 @@
   }
 
   function endTour() {
+    document.body.classList.remove('tour-active');
     clearTourHighlight();
     tourHud.hidden = true;
     commandDock.hidden = false;
