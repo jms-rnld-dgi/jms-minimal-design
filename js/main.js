@@ -237,14 +237,33 @@
   });
 
   const navLinks = document.querySelectorAll('.nav-desktop a');
+  const mobileNavLinks = document.querySelectorAll('.mobile-nav a[data-mobile-link]');
+  const allSectionLinks = [...navLinks, ...mobileNavLinks];
   const trackedSections = ['about', 'labs', 'projects', 'background', 'credentials', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
   function setActiveNav(id) {
-    navLinks.forEach((a) => {
-      a.classList.toggle('active', a.dataset.nav === id);
+    allSectionLinks.forEach((link) => {
+      const linkId = link.dataset.nav || link.getAttribute('href')?.slice(1);
+      const active = linkId === id;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
+  }
+
+  function updateActiveSection() {
+    const activationLine = Math.min(220, Math.max(110, window.innerHeight * 0.28));
+    let current = trackedSections[0]?.id || '';
+    for (const section of trackedSections) {
+      if (section.getBoundingClientRect().top <= activationLine) current = section.id;
+      else break;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      current = trackedSections[trackedSections.length - 1]?.id || current;
+    }
+    setActiveNav(current);
   }
 
   let scrollQueued = false;
@@ -253,17 +272,14 @@
     scrollQueued = true;
     window.requestAnimationFrame(() => {
       updateScrollProgress();
-      const offset = window.scrollY + 140;
-      let current = '';
-      for (const sec of trackedSections) {
-        if (sec.offsetTop <= offset) current = sec.id;
-      }
-      setActiveNav(current);
+      updateActiveSection();
       scrollQueued = false;
     });
   }, { passive: true });
 
+  window.addEventListener('resize', updateActiveSection, { passive: true });
   updateScrollProgress();
+  updateActiveSection();
 
   // --------------------------------------------------------------------------
   // 8. Copy Email & Contact Form
