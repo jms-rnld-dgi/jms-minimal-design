@@ -21,7 +21,7 @@
   const MODE_INDEX = { light: 0, dark: 1, system: 2 };
   const MODE_ORDER = ['light', 'dark', 'system'];
   const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
-  let currentMode = storage.get('jr_theme') || 'system';
+  let currentMode = ['light', 'dark', 'system'].includes(storage.get('jr_theme')) ? storage.get('jr_theme') : 'system';
 
   function resolveTheme(mode) {
     if (mode === 'system') return mediaDark.matches ? 'dark' : 'light';
@@ -217,7 +217,14 @@
     menuToggle.setAttribute('aria-expanded', String(open));
     mobileOverlay.classList.toggle('open', open);
     mobileOverlay.setAttribute('aria-hidden', String(!open));
+    mobileOverlay.inert = !open;
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      const firstLink = mobileOverlay.querySelector('[data-mobile-link]');
+      if (firstLink) firstLink.focus();
+    } else if (document.activeElement && mobileOverlay.contains(document.activeElement)) {
+      menuToggle.focus({ preventScroll: true });
+    }
   }
 
   menuToggle.addEventListener('click', () => {
@@ -240,14 +247,20 @@
     });
   }
 
+  let scrollQueued = false;
   window.addEventListener('scroll', () => {
-    updateScrollProgress();
-    const offset = window.scrollY + 140;
-    let current = '';
-    for (const sec of trackedSections) {
-      if (sec.offsetTop <= offset) current = sec.id;
-    }
-    setActiveNav(current);
+    if (scrollQueued) return;
+    scrollQueued = true;
+    window.requestAnimationFrame(() => {
+      updateScrollProgress();
+      const offset = window.scrollY + 140;
+      let current = '';
+      for (const sec of trackedSections) {
+        if (sec.offsetTop <= offset) current = sec.id;
+      }
+      setActiveNav(current);
+      scrollQueued = false;
+    });
   }, { passive: true });
 
   updateScrollProgress();
@@ -263,16 +276,30 @@
   const ICON_COPY = '<rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
   const ICON_CHECK = '<polyline points="20 6 9 17 4 12"></polyline>';
 
-  copyEmailBtn.addEventListener('click', () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(emailText).catch(() => {});
-    }
-    copyLabel.textContent = 'COPIED';
-    copyIcon.innerHTML = ICON_CHECK;
+  copyEmailBtn.addEventListener('click', async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(emailText);
+        copied = true;
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = emailText;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        copied = document.execCommand('copy');
+        helper.remove();
+      }
+    } catch (_) { copied = false; }
+    copyLabel.textContent = copied ? 'COPIED' : 'SELECT EMAIL';
+    copyIcon.innerHTML = copied ? ICON_CHECK : ICON_COPY;
     setTimeout(() => {
       copyLabel.textContent = 'COPY';
       copyIcon.innerHTML = ICON_COPY;
-    }, 1800);
+    }, 2200);
   });
 
   // Contact form: Turnstile token is verified by the Cloudflare Worker before
@@ -341,22 +368,36 @@
   // --------------------------------------------------------------------------
   // 9. Modals: Ask JR., CLI Typing Test & Shortcuts Cheat Sheet
   // --------------------------------------------------------------------------
+  let activeModal = null;
+  let modalReturnFocus = null;
+
   function openModal(id) {
     setMenuOpen(false);
     closeAllModals();
     const el = document.getElementById(id);
     if (!el) return;
+    modalReturnFocus = document.activeElement;
+    activeModal = el;
+    el.hidden = false;
+    el.inert = false;
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
-    const input = el.querySelector('input');
-    if (input) setTimeout(() => input.focus(), 60);
+    const target = el.querySelector('input, button, [tabindex]:not([tabindex="-1"])');
+    if (target) setTimeout(() => target.focus(), 30);
   }
 
   function closeAllModals() {
     document.querySelectorAll('.modal-backdrop.open').forEach((m) => {
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
+      m.inert = true;
+      m.hidden = true;
     });
+    activeModal = null;
+    if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') {
+      modalReturnFocus.focus({ preventScroll: true });
+    }
+    modalReturnFocus = null;
   }
 
   document.getElementById('openAskBtn').addEventListener('click', () => openModal('askModal'));
@@ -455,6 +496,7 @@
   let cliStart = null;
   let cliTimer = null;
   let timeLeft = 30;
+  const cliResult = document.getElementById('cliResult');
 
   function renderCliPrompt(typed) {
     let html = '';
@@ -485,6 +527,7 @@
     cliWpm.textContent = '0';
     cliAcc.textContent = '100%';
     cliTime.textContent = '30s';
+    if (cliResult) cliResult.textContent = 'Type the command to begin.';
     renderCliPrompt('');
   }
 
@@ -498,6 +541,7 @@
         if (timeLeft <= 0) {
           clearInterval(cliTimer);
           cliInput.disabled = true;
+          if (cliResult) cliResult.textContent = 'Time is up. Select “new command” to try again.';
         }
       }, 1000);
     }
@@ -518,7 +562,8 @@
 
     if (typed === targetCmd) {
       clearInterval(cliTimer);
-      setTimeout(resetCliTest, 450);
+      cliInput.disabled = true;
+      if (cliResult) cliResult.textContent = 'Command completed. Great work — select “new command” for another round.';
     }
   });
 
@@ -628,7 +673,7 @@
 
   document.addEventListener('keydown', (e) => {
     const tag = document.activeElement && document.activeElement.tagName;
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
 
     if ((e.metaKey || e.ctrlKey || e.altKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -648,7 +693,18 @@
       return;
     }
 
-    if (isTyping) return;
+    if (activeModal && e.key === 'Tab') {
+      const focusable = [...activeModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.hidden && el.offsetParent !== null);
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) return;
 
     if (e.key === '?') {
       e.preventDefault();
