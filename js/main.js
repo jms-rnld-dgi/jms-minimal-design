@@ -21,7 +21,8 @@
   const MODE_INDEX = { light: 0, dark: 1, system: 2 };
   const MODE_ORDER = ['light', 'dark', 'system'];
   const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
-  let currentMode = ['light', 'dark', 'system'].includes(storage.get('jr_theme')) ? storage.get('jr_theme') : 'system';
+  const savedTheme = storage.get('jr_theme');
+  let currentMode = MODE_ORDER.includes(savedTheme) ? savedTheme : 'system';
 
   function resolveTheme(mode) {
     if (mode === 'system') return mediaDark.matches ? 'dark' : 'light';
@@ -100,7 +101,7 @@
   syncThemeControls(currentMode);
 
   // --------------------------------------------------------------------------
-  // 2. Micro: Live PHT Clock (Bacoor, Cavite · Asia/Manila) & Reading Progress
+  // 2. Live PHT Clock (Bacoor, Cavite · Asia/Manila) & Reading Progress
   // --------------------------------------------------------------------------
   const phtTimeEl = document.getElementById('phtTime');
   const scrollProgressEl = document.getElementById('scrollProgress');
@@ -132,7 +133,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 3. Micro: Halftone 16-Week Lab Activity Matrix
+  // 3. Halftone Lab Activity Matrix
   // --------------------------------------------------------------------------
   const activityGrid = document.getElementById('activityGrid');
   const activitySummary = document.getElementById('activitySummary');
@@ -187,7 +188,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Micro: Interactive Stack Skill Inspector
+  // 4. Interactive Stack Skill Inspector
   // --------------------------------------------------------------------------
   const stackTags = document.getElementById('stackTags');
   const stackNote = document.getElementById('stackNote');
@@ -208,7 +209,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. Mobile Navigation Overlay & Scroll-Spy
+  // 5. Mobile Navigation & Scroll Spy
   // --------------------------------------------------------------------------
   const menuToggle = document.getElementById('menuToggle');
   const mobileOverlay = document.getElementById('mobileOverlay');
@@ -282,7 +283,7 @@
   updateActiveSection();
 
   // --------------------------------------------------------------------------
-  // 8. Copy Email & Contact Form
+  // 6. Email Copy & Contact Form
   // --------------------------------------------------------------------------
   const copyEmailBtn = document.getElementById('copyEmailBtn');
   const copyLabel = document.getElementById('copyLabel');
@@ -382,7 +383,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. Modals: Ask JR., CLI Typing Test & Shortcuts Cheat Sheet
+  // 7. Modals, Ask JMS & CLI Typing Test
   // --------------------------------------------------------------------------
   let activeModal = null;
   let modalReturnFocus = null;
@@ -596,7 +597,7 @@
   });
 
   // --------------------------------------------------------------------------
-  // 10. Synchronized 7-Step Guided Tour HUD
+  // 8. Seven-Step Guided Tour
   // --------------------------------------------------------------------------
   const TOUR_STEPS = [
     { id: 'home', title: 'Overview & Telemetry', desc: 'Centered reading measure, halftone portrait card, focus strip, and live study telemetry.' },
@@ -744,7 +745,7 @@
   });
 
   // --------------------------------------------------------------------------
-  // 11. Global Keyboard Shortcuts
+  // 9. Global Keyboard Shortcuts
   // --------------------------------------------------------------------------
   const SECTION_KEYS = ['about', 'labs', 'projects', 'background', 'credentials', 'contact'];
 
