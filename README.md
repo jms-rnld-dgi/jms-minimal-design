@@ -1,4 +1,4 @@
-# James Ronald Daguio — Personal Portfolio
+# JMS. — James Ronald Daguio Personal Portfolio
 
 <p align="center">
   <strong>Computer Science Student | Aspiring Cybersecurity Professional</strong>
@@ -48,7 +48,7 @@ The website follows a minimalist, monochrome design approach, focusing on typogr
 | Live Clock | Displays the current Philippine time |
 | Activity Matrix | Illustrative practice-cadence graphic; not connected to live activity tracking |
 | Stack Inspector | Showcases my development tools and technologies |
-| Ask JR | Rule-based interactive portfolio Q&A (not an AI service) |
+| Ask JMS | Rule-based interactive portfolio Q&A (not an AI service) |
 | CLI Typing Test | Terminal-inspired typing interaction |
 | Guided Tour | Helps visitors explore the portfolio |
 | Keyboard Shortcuts | Quick navigation and interactions |
