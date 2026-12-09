@@ -674,11 +674,27 @@ svg {
   transition: box-shadow 260ms ease, background-color 260ms ease;
 }
 
+/* Guided-tour focus: visibly frame the current step on desktop and mobile */
+.section.tour-focus,
+.hero.tour-focus {
+  position: relative;
+  z-index: 1;
+  border-radius: 14px;
+  outline: 1px solid rgb(var(--ink));
+  outline-offset: 5px;
+  box-shadow: 0 0 0 5px rgba(var(--ink), 0.06),
+              0 18px 42px -24px rgba(0, 0, 0, 0.35);
+  background: rgba(var(--gray-50), 0.72);
+  transition: outline-color 260ms ease, box-shadow 260ms ease, background-color 260ms ease;
+}
+
 .section.tour-focus {
-  box-shadow: 0 0 0 1px rgb(var(--ink)), 0 18px 42px -24px rgba(0, 0, 0, 0.35);
-  background: rgba(var(--gray-50), 0.65);
   padding-left: 16px;
   padding-right: 16px;
+}
+
+.hero.tour-focus {
+  padding: 16px;
 }
 
 .section-head {
