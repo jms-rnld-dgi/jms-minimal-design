@@ -134,7 +134,7 @@ svg {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(var(--gray-400));
+  color: rgb(var(--gray-500));
 }
 
 .display-title {
@@ -150,7 +150,7 @@ svg {
 .section-num {
   font-family: var(--font-pixel);
   font-size: 1.05rem;
-  color: rgb(var(--gray-400));
+  color: rgb(var(--gray-500));
   text-transform: lowercase;
 }
 
@@ -370,7 +370,9 @@ svg {
   transition: opacity 220ms ease, transform 220ms var(--ease-out);
 }
 
+.mobile-overlay:not(.open) { visibility: hidden; }
 .mobile-overlay.open {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -815,6 +817,8 @@ svg {
   gap: 16px;
 }
 
+.card-grid:has(> .card:only-child) { grid-template-columns: 1fr; }
+
 .card {
   position: relative;
   background: rgb(var(--gray-50));
@@ -1111,9 +1115,10 @@ svg {
   transition: border-color 200ms ease;
 }
 
-.field input:focus,
-.field textarea:focus {
-  outline: none;
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 3px;
   border-color: rgb(var(--ink));
 }
 
@@ -1290,6 +1295,7 @@ svg {
 }
 
 /* Modals */
+.modal-backdrop[hidden] { display: none; }
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1618,8 +1624,14 @@ svg {
 .project-shot:hover img { transform: scale(1.035); opacity: .9; }
 .project-shot:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (max-width: 520px) {
-  .project-gallery { gap: .45rem; }
+  .project-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .project-shot img { transition: none; }
 }
+
+/* Accessible feedback and focus states */
+.privacy-note { margin: .65rem 0 0; color: rgb(var(--gray-500)); font: 11px/1.6 var(--font-mono); }
+.cli-result { min-height: 1.4em; margin: .55rem 0 0; color: rgb(var(--gray-500)); font: 11px/1.5 var(--font-mono); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; }
+@media (max-width: 520px) { .command-dock { flex-wrap: wrap; } }
